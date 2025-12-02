@@ -4,7 +4,7 @@
   "main": "src/telegramBot.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon src/telegramBot.js",
+    "dev": "nodemon --ignore bookings.json src/telegramBot.js",
     "start": "node src/telegramBot.js"
   },
   "dependencies": {
