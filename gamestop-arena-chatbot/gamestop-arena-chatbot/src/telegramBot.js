@@ -39,25 +39,37 @@ function parseTimeToMinutes(timeStr) {
 }
 
 // Helper CEK ketersediaan berbasis bookingDb
+// Helper CEK ketersediaan berbasis bookingDb + tanggal
 function handleCheckAvailability(textRaw) {
-  // Format yang diharapkan: "CEK PS5 14:00"
+  // Format yang diharapkan:
+  // "CEK PS5 14:00 09/12/2025" atau
+  // "CEK PS5 14:00"
   const parts = textRaw.trim().split(/\s+/);
 
-  // Minimal: CEK <console> <waktu>
   if (parts.length < 3) {
     return `
 ❌ Format CEK salah!
 
 Gunakan format:
-*CEK PS5 14:00*
+*CEK PS5 14:00 09/12/2025*
 
 Contoh lain:
-*CEK PS4 19:30*
+*CEK PS4 19:30 10/12/2025*
 `;
   }
 
   const consoleType = (parts[1] || "").toUpperCase();
   const time = parts[2] || "";
+
+  // Cari tanggal (opsional)
+  let date = null;
+  for (let i = 3; i < parts.length; i++) {
+    const token = parts[i];
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(token)) {
+      date = token;
+      break;
+    }
+  }
 
   const startMinutes = parseTimeToMinutes(time);
   if (startMinutes === null) {
@@ -65,7 +77,7 @@ Contoh lain:
 ❌ Format jam tidak valid.
 
 Gunakan format:
-*CEK PS5 14:00*
+*CEK PS5 14:00 09/12/2025*
 `;
   }
 
@@ -77,6 +89,12 @@ Gunakan format:
 
   const conflict = existing.find((b) => {
     if ((b.consoleType || "").toUpperCase() !== consoleType) return false;
+
+    // Kalau CEK pakai tanggal, bandingkan dengan booking di tanggal yang sama.
+    // Kalau CEK tanpa tanggal, hanya cek booking yang juga tidak punya tanggal.
+    if (date || b.date) {
+      if ((b.date || "") !== (date || "")) return false;
+    }
 
     const bStart = parseTimeToMinutes(b.startTime);
     if (bStart === null) return false;
@@ -93,11 +111,13 @@ Gunakan format:
 
 Console : ${consoleType}
 Jam     : ${time} (cek 1 jam)
+Tanggal : ${date || "- (tidak diisi)"}
 
 Slot ini sudah dibooking:
-• Kode  : ${conflict.id}
-• Mulai : ${conflict.startTime}
-• Durasi: ${conflict.duration} jam
+• Kode    : ${conflict.id}
+• Mulai   : ${conflict.startTime}
+• Durasi  : ${conflict.duration} jam
+• Tanggal : ${conflict.date || "- (tidak diisi)"}
 `;
   }
 
@@ -106,10 +126,12 @@ Slot ini sudah dibooking:
 
 Console : ${consoleType}
 Jam     : ${time} (cek 1 jam)
+Tanggal : ${date || "- (tidak diisi)"}
 
-Belum ada booking yang bentrok pada jam ini.
+Belum ada booking yang bentrok pada jam dan tanggal ini.
 `;
 }
+
 
 // /start khusus welcome
 bot.onText(/\/start/, (msg) => {
@@ -215,11 +237,11 @@ bot.on("message", async (msg) => {
           reply = "📁 *Database Booking kosong.*";
         } else {
           const lines = all
-            .map(
-              (b) =>
-                `• ${b.id} | ${b.consoleType} | ${b.startTime} | ${b.duration} jam`
-            )
-            .join("\n");
+        .map(
+          (b) =>
+            `• ${b.id} | ${b.consoleType} | ${b.startTime} | ${b.duration} jam | ${b.date || "-"}`
+        )
+        .join("\n");
 
           reply = `
 📁 *DAFTAR BOOKING (Total: ${all.length})*
@@ -243,32 +265,39 @@ Gunakan:
           msg.from?.username || msg.from?.id
         );
 
-        reply = result.message;
+        if (result.success) {
+          const booking = result.booking;
 
-        // Notifikasi ke admin jika booking sukses
-        if (result.success && adminChatId) {
-          const b = result.booking;
-          const userLabel =
-            msg.from?.username ||
-            msg.from?.first_name ||
-            msg.from?.id;
+          // Debugging: Periksa apakah totalPrice ada
+          console.log(`Booking details: totalPrice = ${booking.totalPrice}`);
 
-          const adminMsg = `
-📢 *Booking Baru Masuk!*
+          // Pastikan totalPrice ada dan bukan undefined
+          if (booking.totalPrice === undefined) {
+            console.log("Error: totalPrice is undefined.");
+            reply = "❌ Terjadi kesalahan dalam perhitungan harga.";
+          } else {
+            reply = `
+        ✅ *Booking Berhasil!*
 
-User   : ${userLabel}
-Console: ${b.consoleType}
-Durasi : ${b.duration} jam
-Mulai  : ${b.startTime}
-Kode   : ${b.id}
-`;
+        Console : ${booking.consoleType}
+        Durasi  : ${booking.duration} jam
+        Mulai   : ${booking.startTime}
+        Tanggal : ${booking.date || "- (tidak diisi)"}
+        Total Harga : ${booking.totalPrice}K
+        Kode    : ${booking.id}
 
-          bot.sendMessage(adminChatId, adminMsg, {
-            parse_mode: "Markdown"
-          });
+        Tunjukkan kode ini saat datang!
+        `;
+          }
+        }
+ else {
+          reply = result.message;
         }
         break;
       }
+
+
+
 
       default:
         reply = "Maaf, saya tidak mengerti. Ketik *MENU* untuk melihat pilihan.";
