@@ -1,0 +1,5 @@
+{
+  "watch": ["src"],
+  "ignore": ["bookings.json", "*.json", "data/*", ".git", "node_modules"],
+  "ext": "js,json"
+}

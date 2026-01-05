@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>GameStop Arena — Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100">
+  <header class="sticky top-0 z-40 backdrop-blur bg-slate-950/60 border-b border-slate-800">
+    <div class="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-soft"></div>
+        <div>
+          <div class="font-semibold tracking-tight leading-5">Admin Dashboard</div>
+          <div class="text-xs text-slate-400">Analytics • Bookings • Ops</div>
+        </div>
+      </div>
+      <nav class="flex items-center gap-2">
+        <a href="/" class="px-3 py-2 rounded-xl border border-slate-800 hover:border-slate-600 text-sm">Kembali</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-8 space-y-6">
+    <section class="grid lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-4 p-6 rounded-3xl border border-slate-800 bg-slate-900/70">
+        <h1 class="text-2xl font-semibold">Kontrol Admin</h1>
+        <p class="mt-2 text-sm text-slate-300">
+          Masukkan <b>Admin Token</b> (WEB_ADMIN_TOKEN) untuk membuka data dan aksi admin.
+        </p>
+        <div class="mt-4">
+          <label class="text-xs text-slate-400">Admin Token</label>
+          <input id="token" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600" placeholder="change-me-please"/>
+          <div class="mt-2 flex gap-2">
+            <button id="btnLoad" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-sm">Load Dashboard</button>
+            <button id="btnExport" class="px-4 py-2 rounded-xl border border-slate-800 hover:border-slate-600 text-sm">Export CSV</button>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="btnRefresh" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">Refresh</button>
+            <button id="btnClearFilters" class="px-4 py-2 rounded-xl border border-slate-800 hover:border-slate-600 text-sm">Clear Filter</button>
+          </div>
+        </div>
+
+        <div class="mt-6 p-4 rounded-2xl border border-slate-800 bg-slate-950/40">
+          <div class="text-xs text-slate-400">Quick Filters</div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <button class="qf px-3 py-2 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-slate-600 text-sm" data-qf="today">Hari ini</button>
+            <button class="qf px-3 py-2 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-slate-600 text-sm" data-qf="week">7 hari</button>
+            <button class="qf px-3 py-2 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-slate-600 text-sm" data-qf="ps5">PS5</button>
+            <button class="qf px-3 py-2 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-slate-600 text-sm" data-qf="snack">Ada snack</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 grid md:grid-cols-4 gap-4">
+        <div class="p-5 rounded-3xl border border-slate-800 bg-slate-900/70">
+          <div class="text-xs text-slate-400">Total Booking</div>
+          <div id="mTotalBookings" class="mt-2 text-2xl font-semibold">-</div>
+        </div>
+        <div class="p-5 rounded-3xl border border-slate-800 bg-slate-900/70">
+          <div class="text-xs text-slate-400">Total Revenue</div>
+          <div id="mTotalRevenue" class="mt-2 text-2xl font-semibold">-</div>
+        </div>
+        <div class="p-5 rounded-3xl border border-slate-800 bg-slate-900/70">
+          <div class="text-xs text-slate-400">Booking Hari Ini</div>
+          <div id="mTodayBookings" class="mt-2 text-2xl font-semibold">-</div>
+        </div>
+        <div class="p-5 rounded-3xl border border-slate-800 bg-slate-900/70">
+          <div class="text-xs text-slate-400">Revenue Hari Ini</div>
+          <div id="mTodayRevenue" class="mt-2 text-2xl font-semibold">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-8 p-6 rounded-3xl bg-slate-900/70 border border-slate-800 shadow-soft">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-semibold">Membership Requests</h2>
+          <p class="text-sm text-slate-300 mt-1">Pembelian membership via <b>cash</b> akan berstatus <b>pending</b> sampai admin approve.</p>
+        </div>
+        <button id="btnReloadMembers" class="px-4 py-2 rounded-xl border border-slate-800 hover:border-slate-600 text-sm">Reload</button>
+      </div>
+
+      <div class="mt-4 overflow-auto rounded-2xl border border-slate-800">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-950/60 text-slate-300">
+            <tr>
+              <th class="text-left px-4 py-3">Chat ID</th>
+              <th class="text-left px-4 py-3">Level</th>
+              <th class="text-left px-4 py-3">Method</th>
+              <th class="text-left px-4 py-3">Status</th>
+              <th class="text-left px-4 py-3">Purchased</th>
+              <th class="text-right px-4 py-3">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="memberTbody" class="divide-y divide-slate-800 bg-slate-900/40"></tbody>
+        </table>
+      </div>
+      <div class="mt-3 text-xs text-slate-400">Catatan: level diskon hanya berlaku untuk <b>sewa console</b>.</div>
+    </section>
+
+    <section class="grid lg:grid-cols-12 gap-4 items-stretch">
+      <div class="lg:col-span-8 p-6 rounded-3xl border border-slate-800 bg-slate-900/70">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Booking & Revenue per Hari</h2>
+          <div class="text-xs text-slate-400">Source: bookings.json</div>
+        </div>
+        <canvas id="chartDaily" class="mt-4"></canvas>
+      </div>
+      <div class="lg:col-span-4 grid gap-4">
+        <div class="p-6 rounded-3xl border border-slate-800 bg-slate-900/70">
+          <h2 class="text-lg font-semibold">Distribusi Console</h2>
+          <canvas id="chartConsole" class="mt-4"></canvas>
+        </div>
+        <div class="p-6 rounded-3xl border border-slate-800 bg-slate-900/70">
+          <h2 class="text-lg font-semibold">Top Snack</h2>
+          <canvas id="chartSnack" class="mt-4"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="p-6 rounded-3xl border border-slate-800 bg-slate-900/70">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold">Daftar Booking</h2>
+          <p class="text-sm text-slate-300">Search, sort, dan aksi cepat.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs text-slate-400">Search</label>
+            <input id="search" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600" placeholder="kode / user / console"/>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Filter Console</label>
+            <select id="filterConsole" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600">
+              <option value="">All</option>
+              <option value="PS4">PS4</option>
+              <option value="PS5">PS5</option>
+              <option value="SWITCH">SWITCH</option>
+              <option value="VR">VR</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Sort</label>
+            <select id="sort" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600">
+              <option value="createdAtDesc">Newest</option>
+              <option value="createdAtAsc">Oldest</option>
+              <option value="dateTimeAsc">Date/Time ↑</option>
+              <option value="dateTimeDesc">Date/Time ↓</option>
+              <option value="priceDesc">Price ↓</option>
+              <option value="priceAsc">Price ↑</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 overflow-auto rounded-2xl border border-slate-800">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-950/60 text-slate-300">
+            <tr>
+              <th class="text-left px-4 py-3">Kode</th>
+              <th class="text-left px-4 py-3">User</th>
+              <th class="text-left px-4 py-3">Console</th>
+              <th class="text-left px-4 py-3">Tanggal</th>
+              <th class="text-left px-4 py-3">Mulai</th>
+              <th class="text-left px-4 py-3">Durasi</th>
+              <th class="text-left px-4 py-3">Snack</th>
+              <th class="text-left px-4 py-3">Status</th>
+              <th class="text-left px-4 py-3">Pembayaran</th>
+              <th class="text-left px-4 py-3">Total</th>
+              <th class="text-left px-4 py-3">Reminder</th>
+              <th class="text-right px-4 py-3">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody" class="divide-y divide-slate-800 bg-slate-900/40"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-3 flex items-center justify-between text-xs text-slate-400">
+        <div id="count">-</div>
+        <div>Tips: klik <b>Detail</b> untuk melihat payload lengkap.</div>
+      </div>
+    </section>
+
+    <div id="toast" class="fixed bottom-5 right-5 hidden">
+      <div class="px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 shadow-soft text-sm" id="toastText"></div>
+    </div>
+
+    <div id="modal" class="fixed inset-0 hidden items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/60"></div>
+      <div class="relative max-w-3xl w-full rounded-3xl border border-slate-800 bg-slate-950 shadow-soft p-6">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold text-lg">Detail Booking</div>
+          <button id="btnCloseModal" class="px-3 py-2 rounded-xl border border-slate-800 hover:border-slate-600 text-sm">Tutup</button>
+        </div>
+        <pre id="modalText" class="mt-4 whitespace-pre-wrap text-sm text-slate-200"></pre>
+      </div>
+    </div>
+
+    <footer class="text-center text-xs text-slate-500 pb-8">© GameStop Arena • Admin Dashboard</footer>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

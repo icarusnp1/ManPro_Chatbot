@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>GameStop Arena — Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          boxShadow: { soft: "0 10px 30px rgba(0,0,0,.35)" }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100">
+  <header class="sticky top-0 z-40 backdrop-blur bg-slate-950/60 border-b border-slate-800">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-soft"></div>
+        <div>
+          <div class="font-semibold tracking-tight leading-5">GameStop Arena</div>
+          <div class="text-xs text-slate-400">Booking & Snack Order</div>
+        </div>
+      </div>
+      <nav class="flex items-center gap-2">
+        <a href="/admin.html" class="px-3 py-2 rounded-xl border border-slate-800 hover:border-slate-600 text-sm">Admin</a>
+        <button id="btnDarkHint" class="px-3 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-sm">Panduan</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8">
+    <section class="grid lg:grid-cols-2 gap-6 items-start">
+      <div class="space-y-4">
+        <div class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800 shadow-soft">
+          <div class="inline-flex items-center gap-2 text-xs bg-slate-800/70 px-3 py-1 rounded-full border border-slate-700">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            Live pricing • Smart parsing • Snack bundle
+          </div>
+          <h1 class="mt-4 text-3xl font-semibold leading-tight">
+            Booking konsol + pesan snack dalam satu alur.
+          </h1>
+          <p class="mt-3 text-slate-300">
+            Gunakan form di kanan untuk membuat pesanan. Anda juga bisa mengetik perintah gaya Telegram seperti:
+            <span class="font-mono text-slate-200">PESAN PS5 3 JAM 14:00 20/01/2026 SNACK INDOMIE 1 ES TEH MANIS 2</span>.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button id="btnQuickPS5" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-medium">PS5 Populer</button>
+            <button id="btnQuickToday" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">Set tanggal hari ini</button>
+            <button id="btnReset" class="px-4 py-2 rounded-xl border border-slate-800 hover:border-slate-600 text-sm">Reset</button>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-3xl bg-slate-900/60 border border-slate-800">
+          <h2 class="text-lg font-semibold">Tips penting</h2>
+          <ul class="mt-3 space-y-2 text-sm text-slate-300">
+            <li>• Isi <b>Telegram User ID</b> untuk mengaktifkan diskon membership dan reminder Telegram (chat privat).</li>
+            <li>• Snack bisa multi-kata: <b>ES TEH MANIS</b>, <b>KENTANG GORENG</b>, dll.</li>
+            <li>• Anda dapat cek ketersediaan dulu sebelum confirm.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800 shadow-soft">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Buat Pesanan</h2>
+          <span id="badgeStatus" class="text-xs px-3 py-1 rounded-full border border-slate-700 bg-slate-800/70 text-slate-200">Siap</span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400">Nama/Username (opsional)</label>
+            <input id="from" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600" placeholder="contoh: @andi"/>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Telegram User ID (opsional)</label>
+            <input id="chatId" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600" placeholder="contoh: 1773868236"/>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400">Console</label>
+            <select id="consoleType" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600">
+              <option>PS4</option>
+              <option selected>PS5</option>
+              <option>SWITCH</option>
+              <option>VR</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Durasi</label>
+            <div class="mt-1 grid grid-cols-4 gap-2" id="durationGroup">
+              <button data-duration="1" class="durBtn px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-600 text-sm">1</button>
+              <button data-duration="3" class="durBtn px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-600 text-sm">3</button>
+              <button data-duration="5" class="durBtn px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-600 text-sm">5</button>
+              <button data-duration="24" class="durBtn px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-600 text-sm">24</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400">Tanggal</label>
+            <input id="date" type="date" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600"/>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Jam mulai</label>
+            <input id="time" type="time" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600" value="14:00"/>
+          </div>
+        </div>
+
+        <div class="mt-4 p-4 rounded-2xl border border-slate-800 bg-slate-950/40">
+          <div class="flex items-center justify-between">
+            <div class="font-semibold">Membership</div>
+            <span id="memberBadge" class="text-xs px-3 py-1 rounded-full border border-slate-700 bg-slate-800/70 text-slate-200">Belum ada</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-400">Membership hanya memberi <b>diskon sewa console</b> dan harus dibeli dulu. Diskon otomatis diterapkan saat Anda memasukkan Telegram User ID.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <select id="memberPlan" class="px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600 text-sm">
+              <option value="">Pilih plan...</option>
+              <option value="Silver">Silver (10% off)</option>
+              <option value="Gold">Gold (20% off)</option>
+              <option value="Platinum">Platinum (30% off)</option>
+            </select>
+            <select id="memberPayMethod" class="px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600 text-sm">
+              <option value="qris">Bayar via QRIS (dummy)</option>
+              <option value="cash">Bayar Cash (butuh approve admin)</option>
+            </select>
+            <button id="btnBuyMember" class="px-4 py-2 rounded-xl bg-fuchsia-600/90 hover:bg-fuchsia-600 text-sm font-semibold">Beli Membership</button>
+          </div>
+        </div>
+
+        <div class="mt-6 p-4 rounded-2xl border border-slate-800 bg-slate-950/40">
+          <div class="flex items-center justify-between">
+            <div class="font-semibold">Snack & Minuman</div>
+            <button id="btnClearSnack" class="text-xs px-3 py-1 rounded-full border border-slate-700 hover:border-slate-500 bg-slate-900/40">Clear</button>
+          </div>
+          <div id="snackGrid" class="mt-3 grid sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="mt-6 p-4 rounded-2xl border border-slate-800 bg-slate-950/40">
+          <div class="flex items-center justify-between">
+            <div class="font-semibold">Metode Pembayaran</div>
+            <span id="payHint" class="text-xs text-slate-400">QRIS = auto booking • CASH = admin approve</span>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <button id="payQRIS" class="payBtn px-4 py-2 rounded-xl border border-indigo-500 bg-indigo-600/30 text-sm" data-pay="qris">QRIS (dummy)</button>
+            <button id="payCASH" class="payBtn px-4 py-2 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-600 text-sm" data-pay="cash">Cash</button>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <button id="btnCheck" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 font-medium">Cek Ketersediaan</button>
+          <button id="btnQuote" class="px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-semibold">Preview Ringkasan</button>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-3">
+          <button id="btnPayAndBook" class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-semibold">Bayar & Booking</button>
+          <button id="btnCopyCmd" class="px-4 py-3 rounded-2xl border border-slate-800 hover:border-slate-600 font-medium">Copy Command</button>
+        </div>
+
+        <div class="mt-5">
+          <div class="text-xs text-slate-400">Perintah (auto-generated)</div>
+          <textarea id="command" rows="3" class="mt-1 w-full px-3 py-2 rounded-2xl bg-slate-950/60 border border-slate-800 focus:outline-none focus:border-slate-600 font-mono text-sm"></textarea>
+        </div>
+
+        <div id="panel" class="mt-5 hidden">
+          <div class="p-4 rounded-2xl border border-slate-800 bg-slate-950/50">
+            <div class="flex items-center justify-between">
+              <div class="font-semibold">Ringkasan</div>
+              <button id="btnClosePanel" class="text-xs px-3 py-1 rounded-full border border-slate-700 hover:border-slate-500 bg-slate-900/40">Tutup</button>
+            </div>
+            <pre id="panelText" class="mt-3 whitespace-pre-wrap text-sm text-slate-200"></pre>
+          </div>
+        </div>
+
+        <div id="toast" class="fixed bottom-5 right-5 hidden">
+          <div class="px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 shadow-soft text-sm" id="toastText"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-10 text-center text-xs text-slate-500">
+      © GameStop Arena • Web Booking Dashboard
+    </footer>
+  </main>
+
+  <div id="modal" class="fixed inset-0 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60"></div>
+    <div class="relative max-w-2xl w-full rounded-3xl border border-slate-800 bg-slate-950 shadow-soft p-6">
+      <div class="flex items-center justify-between">
+        <div class="font-semibold text-lg">Panduan</div>
+        <button id="btnCloseModal" class="px-3 py-2 rounded-xl border border-slate-800 hover:border-slate-600 text-sm">Tutup</button>
+      </div>
+      <div class="mt-4 text-sm text-slate-300 space-y-2">
+        <p><b>Reminder Telegram:</b> Isi Telegram User ID agar bot bisa mengirim pengingat 10 menit sebelum mulai (chat privat). Di Telegram, ketik <b>ID</b> untuk melihat User ID.</p>
+        <p><b>Copy Command:</b> Anda bisa copy perintah dan gunakan di Telegram juga.</p>
+        <p><b>Admin:</b> Buka halaman Admin untuk grafik & manajemen booking.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dummy QRIS Modal -->
+  <div id="payModal" class="fixed inset-0 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70"></div>
+    <div class="relative max-w-md w-full rounded-3xl border border-slate-800 bg-slate-950 shadow-soft p-6">
+      <div class="flex items-center justify-between">
+        <div class="font-semibold text-lg">Bayar via QRIS (dummy)</div>
+        <button id="btnClosePayModal" class="px-3 py-2 rounded-xl border border-slate-800 hover:border-slate-600 text-sm">Tutup</button>
+      </div>
+      <p class="mt-3 text-sm text-slate-300">Ini simulasi pembayaran. Klik tombol di bawah untuk menandai pembayaran selesai.</p>
+      <div class="mt-4 rounded-2xl border border-slate-800 bg-slate-900/40 p-5 text-center">
+        <div class="mx-auto h-44 w-44 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 grid place-items-center">
+          <div class="text-xs text-slate-400">QRIS DUMMY</div>
+        </div>
+        <div class="mt-4 text-sm">
+          Total: <b id="payTotal" class="text-slate-100">-</b>
+        </div>
+      </div>
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <button id="btnMarkPaid" class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-semibold">Saya sudah bayar</button>
+        <button id="btnCopyCmd2" class="px-4 py-3 rounded-2xl border border-slate-800 hover:border-slate-600 font-medium">Copy Command</button>
+      </div>
+      <p class="mt-3 text-xs text-slate-500">Catatan: untuk pembayaran QRIS asli, nanti perlu integrasi payment gateway atau verifikasi manual.</p>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

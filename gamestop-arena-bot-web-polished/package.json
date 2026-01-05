@@ -1,0 +1,21 @@
+{
+  "name": "gamestop-arena-chatbot",
+  "version": "1.0.0",
+  "main": "src/telegramBot.js",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon --ignore bookings.json src/telegramBot.js",
+    "start": "node src/telegramBot.js",
+    "web": "node src/web/webServer.js",
+    "dev:web": "nodemon --ignore bookings.json src/web/webServer.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.0",
+    "node-telegram-bot-api": "^0.63.0",
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
